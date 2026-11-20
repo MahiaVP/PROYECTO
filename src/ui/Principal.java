@@ -3,23 +3,24 @@ package ui;
 import javax.swing.*;
 import java.awt.*;
 import arduino.ArduinoReader;
-
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.Scanner;
 
 public class Principal {
 
     private JPanel mainPanel;
     private JLabel title;
-    private JLabel intro;
+    private RoundedLabel intro;
 
 
     public Principal() {
         //Fondo e imágenes
         mainPanel = new Background.imgMainPanel("/images/river.jpg");
         mainPanel.setLayout(new BorderLayout());
-        JPanel prototipoImg = new Background.imgMainPanel("/images/prototipo2.jpg");
+        JPanel prototipoImg = new Background.imgMainPanel("/images/Prototipo2.jpg");
+        prototipoImg.setBorder(BorderFactory.createLineBorder(Color.WHITE, 8));
         JPanel riverImg = new Background.imgMainPanel("/images/rioManzanaresc.jpg");
-        prototipoImg.setBorder(BorderFactory.createLineBorder(Color.WHITE, 6));
-        riverImg.setBorder(BorderFactory.createLineBorder(Color.WHITE, 6));
 
         //Título
         title.setHorizontalAlignment(SwingConstants.CENTER);
@@ -34,7 +35,7 @@ public class Principal {
 
         intro.setHorizontalAlignment(SwingConstants.CENTER);
         intro.setForeground(Color.WHITE);
-        intro.setOpaque(true);
+        intro.setOpaque(false);
         intro.setBackground(new Color(0, 0, 0, 128));
         intro.setPreferredSize(new Dimension(800, 500));
         intro.setText("""
@@ -58,10 +59,10 @@ public class Principal {
         JPanel riverPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 100, 100));
         riverPanel.setOpaque(false);
 
-        JLabel river = new JLabel();
+        RoundedLabel river = new RoundedLabel();
 
         river.setHorizontalAlignment(SwingConstants.CENTER);
-        river.setOpaque(true);
+        river.setOpaque(false);
         river.setForeground(Color.WHITE);
         river.setBackground(new Color(0, 0, 0, 128));
         river.setPreferredSize(new Dimension(800, 500));
@@ -89,30 +90,30 @@ public class Principal {
         double tdsNumber = lector.getTds();
 
         //Explicacion PH
-        JLabel introPh = new JLabel();
+        RoundedLabel introPh = new RoundedLabel();
         introPh.setForeground(Color.WHITE);
         introPh.setHorizontalAlignment(SwingConstants.CENTER);
         introPh.setAlignmentX(Component.CENTER_ALIGNMENT);
-        introPh.setOpaque(true);
+        introPh.setOpaque(false);
         introPh.setBackground(new Color(0, 0, 0, 128));
-        introPh.setPreferredSize(new Dimension(800, 100));
         introPh.setText("""
             <html>
-            <center>
-            Nivel de pH
-            </center>
+            <div style='width:800px; text-align:center;'>
+                <b>Nivel de pH</b><br><br>
+            </div>
             </html>
             """);
         introPh.setFont(new Font("Arial", Font.BOLD, 28));
 
-        JLabel explicationPh = new JLabel();
+        RoundedLabel explicationPh = new RoundedLabel();
         explicationPh.setForeground(Color.WHITE);
-        explicationPh.setOpaque(true);
+        explicationPh.setHorizontalAlignment(SwingConstants.CENTER);
+        explicationPh.setAlignmentX(Component.CENTER_ALIGNMENT);
+        explicationPh.setOpaque(false);
         explicationPh.setBackground(new Color(0, 0, 0, 128));
-        explicationPh.setPreferredSize(new Dimension(800, 500));
         explicationPh.setText("""
                 <html>
-                <div style='width:500px'>
+                <div style='width:800px'>
                 <b>¿Qué mide?</b><br><br>
                 Indica si el agua es más ácida o más alcalina.<br><br>
                 <b>¿Por qué es importante?</b><br><br>
@@ -125,54 +126,75 @@ public class Principal {
                 """);
         explicationPh.setFont(new Font("Arial", Font.PLAIN, 28));
 
-        JLabel phLabel = new TranslucentLabel();
-        JLabel temp = new TranslucentLabel();
-        JLabel tds = new TranslucentLabel();
+        RoundedLabel phLabel = new RoundedLabel();
+        RoundedLabel temp = new RoundedLabel();
+        RoundedLabel tds = new RoundedLabel();
+
+        Timer timer = new Timer(500, e -> {
+
+            phLabel.setText(String.valueOf(lector.getPh()));
+
+            temp.setText(String.valueOf(
+                    lector.getTemperatura()));
+
+            tds.setText(String.valueOf(
+                    lector.getTds()));
+
+        });
+        timer.start();
 
         //Cuadro PH
         JPanel mainPhPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 100, 100));
         mainPhPanel.setOpaque(false);
 
-        JPanel phPanel = new JPanel();
-        phPanel.setOpaque(true);
+        JPanel phPanel = new RoundedPanel();
+        phPanel.setOpaque(false);
         phPanel.setPreferredSize(new Dimension(400, 400));
 
         phLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        phLabel.setOpaque(true);
+        phLabel.setOpaque(false);
         phLabel.setForeground(Color.WHITE);
         phLabel.setBackground(new Color(0, 0, 0, 128));
         phLabel.setPreferredSize(new Dimension(400, 100));
         phLabel.setText(phNumber + "");
         phLabel.setFont(new Font("Arial", Font.PLAIN, 28));
 
+        if(phNumber >= 7.82 && phNumber <= 7.9) {
+            phPanel.setBackground(Color.GREEN);
+        } else if ((phNumber >= 7.7 && phNumber < 7.82)||(phNumber > 7.9 && phNumber <= 8)) {
+            phPanel.setBackground(Color.YELLOW);
+        } else{
+            phPanel.setBackground(Color.RED);
+        }
+
         mainPhPanel.add(phPanel);
         mainPhPanel.add(phLabel);
 
         //Explicacion TEMPERATURA
-        JLabel introTemp = new JLabel();
+        RoundedLabel introTemp = new RoundedLabel();
         introTemp.setForeground(Color.WHITE);
         introTemp.setHorizontalAlignment(SwingConstants.CENTER);
         introTemp.setAlignmentX(Component.CENTER_ALIGNMENT);
-        introTemp.setOpaque(true);
+        introTemp.setOpaque(false);
         introTemp.setBackground(new Color(0, 0, 0, 128));
         introTemp.setText("""
             <html>
-            <div style='width:1100px; text-align:center;'>
+            <div style='width:800px; text-align:center;'>
                 <b>Temperatura</b><br><br>
             </div>
             </html>
             """);
         introTemp.setFont(new Font("Arial", Font.BOLD, 28));
 
-        JLabel explicationTemp = new JLabel();
+        RoundedLabel explicationTemp = new RoundedLabel();
         explicationTemp.setForeground(Color.WHITE);
         explicationTemp.setHorizontalAlignment(SwingConstants.CENTER);
         explicationTemp.setAlignmentX(Component.CENTER_ALIGNMENT);
-        explicationTemp.setOpaque(true);
+        explicationTemp.setOpaque(false);
         explicationTemp.setBackground(new Color(0, 0, 0, 128));
         explicationTemp.setText("""
                 <html>
-                <div style='width:500px'>
+                <div style='width:800px'>
                 <b>¿Qué mide?</b><br><br>
                 Mide la temperatura del agua del río.<br><br>
                 <b>¿Por qué es importante?</b><br><br>
@@ -192,46 +214,54 @@ public class Principal {
         JPanel mainTempPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 100, 100));
         mainTempPanel.setOpaque(false);
 
-        JPanel tempPanel = new JPanel();
-        tempPanel.setOpaque(true);
+        JPanel tempPanel = new RoundedPanel();
+        tempPanel.setOpaque(false);
         tempPanel.setPreferredSize(new Dimension(400, 400));
 
         temp.setHorizontalAlignment(SwingConstants.CENTER);
-        temp.setOpaque(true);
+        temp.setOpaque(false);
         temp.setForeground(Color.WHITE);
         temp.setBackground(new Color(0, 0, 0, 128));
         temp.setPreferredSize(new Dimension(400, 100));
         temp.setText(tempNumber + "");
         temp.setFont(new Font("Arial", Font.PLAIN, 28));
 
+        if(tempNumber >= 22 && tempNumber <= 26) {
+            tempPanel.setBackground(Color.GREEN);
+        } else if ((tempNumber < 22)) {
+            tempPanel.setBackground(Color.BLUE);
+        } else{
+            tempPanel.setBackground(Color.RED);
+        }
+
         mainTempPanel.add(tempPanel);
         mainTempPanel.add(temp);
 
         //Explicacion TDS
-        JLabel introTDS = new JLabel();
+        RoundedLabel introTDS = new RoundedLabel();
         introTDS.setForeground(Color.WHITE);
         introTDS.setHorizontalAlignment(SwingConstants.CENTER);
         introTDS.setAlignmentX(Component.CENTER_ALIGNMENT);
-        introTDS.setOpaque(true);
+        introTDS.setOpaque(false);
         introTDS.setBackground(new Color(0, 0, 0, 128));
         introTDS.setText("""
             <html>
-            <div style='width:1100px; text-align:center;'>
+            <div style='width:800px; text-align:center;'>
                 <b>TDS (Total de Sólidos Disueltos)</b><br><br>
             </div>
             </html>
             """);
         introTDS.setFont(new Font("Arial", Font.BOLD, 28));
 
-        JLabel explicationTDS = new JLabel();
+        RoundedLabel explicationTDS = new RoundedLabel();
         explicationTDS.setForeground(Color.WHITE);
         explicationTDS.setHorizontalAlignment(SwingConstants.CENTER);
         explicationTDS.setAlignmentX(Component.CENTER_ALIGNMENT);
-        explicationTDS.setOpaque(true);
+        explicationTDS.setOpaque(false);
         explicationTDS.setBackground(new Color(0, 0, 0, 128));
         explicationTDS.setText("""
                 <html>
-                <div style='width:500px'>
+                <div style='width:800px'>
                 <b>¿Qué mide?</b><br><br>
                 La cantidad de sales, minerales y otros sólidos disueltos en el agua.<br><br>
                 <b>¿Por qué es importante?</b><br><br>
@@ -249,65 +279,41 @@ public class Principal {
         JPanel mainTDSPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 100, 100));
         mainTDSPanel.setOpaque(false);
 
-        JPanel tdsPanel = new JPanel();
-        tdsPanel.setOpaque(true);
+        JPanel tdsPanel = new RoundedPanel();
+        tdsPanel.setOpaque(false);
         tdsPanel.setPreferredSize(new Dimension(400, 400));
 
         tds.setHorizontalAlignment(SwingConstants.CENTER);
-        tds.setOpaque(true);
+        tds.setOpaque(false);
         tds.setForeground(Color.WHITE);
         tds.setBackground(new Color(0, 0, 0, 128));
         tds.setPreferredSize(new Dimension(400, 100));
         tds.setText(tdsNumber + "");
         tds.setFont(new Font("Arial", Font.PLAIN, 28));
 
+        if(tdsNumber < 50) {
+            tdsPanel.setBackground(Color.GREEN);
+        } else if ((tdsNumber < 75)) {
+            tdsPanel.setBackground(Color.YELLOW);
+        } else{
+            tdsPanel.setBackground(Color.RED);
+        }
+
         mainTDSPanel.add(tdsPanel);
         mainTDSPanel.add(tds);
-
-        Timer timer = new Timer(500, e -> {
-            double p = lector.getPh();
-            double t = lector.getTemperatura();
-            double s = lector.getTds();
-
-            phLabel.setText(String.format("%.2f", p));
-            temp.setText(String.format("%.1f °C", t));
-            tds.setText(String.format("%.0f ppm", s));
-
-            if (p >= 7.82 && p <= 7.9)
-                phPanel.setBackground(Color.GREEN);
-            else if ((p >= 7.7 && p < 7.82) || (p > 7.9 && p <= 8))
-                phPanel.setBackground(Color.YELLOW);
-            else
-                phPanel.setBackground(Color.RED);
-
-            if (t >= 22 && t <= 26)
-                tempPanel.setBackground(Color.GREEN);
-            else if (t < 22)
-                tempPanel.setBackground(Color.BLUE);
-            else
-                tempPanel.setBackground(Color.RED);
-
-            if (s < 50)
-                tdsPanel.setBackground(Color.GREEN);
-            else if (s < 60)
-                tdsPanel.setBackground(Color.BLUE);
-            else
-                tdsPanel.setBackground(Color.RED);
-        });
-        timer.start();
 
 
 
         //Integrantes panel
-        JLabel project = new JLabel();
+        RoundedLabel project = new RoundedLabel();
         project.setForeground(Color.WHITE);
         project.setHorizontalAlignment(SwingConstants.CENTER);
         project.setAlignmentX(Component.CENTER_ALIGNMENT);
-        project.setOpaque(true);
+        project.setOpaque(false);
         project.setBackground(new Color(0, 0, 0, 128));
         project.setText("""
                         <html>
-                        <div style='width:1100px'>
+                        <div style='width:1000px'>
                         <b>PROYECTO UNIVERSIDAD NACIONAL DE COLOMBIA SEDE BOGOTÁ.</b><br>
                         Jairo Andres Rubiano Triana, Maarja Jianella Veru Regino,
                         Mahia Alejandra Vanegas Parrado, Catalina Lara Montero, Emmanuel David Saez Doncel
@@ -328,25 +334,25 @@ public class Principal {
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(riverPanel);
         contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(introPh);
+        contentPanel.add(centrar(introPh));
         contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(explicationPh);
+        contentPanel.add(centrar(explicationPh));
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(mainPhPanel);
         contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(introTemp);
+        contentPanel.add(centrar(introTemp));
         contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(explicationTemp);
+        contentPanel.add(centrar(explicationTemp));
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(mainTempPanel);
         contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(introTDS);
+        contentPanel.add(centrar(introTDS));
         contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(explicationTDS);
+        contentPanel.add(centrar(explicationTDS));
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(mainTDSPanel);
         contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(project);
+        contentPanel.add(centrar(project));
         contentPanel.add(Box.createVerticalStrut(50));
 
         //Scroll
@@ -365,8 +371,21 @@ public class Principal {
 
     }
 
+    /** Envuelve un componente en una fila transparente que lo deja centrado horizontalmente. */
+    private JPanel centrar(JComponent componente) {
+        JPanel fila = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0)) {
+            @Override
+            public Dimension getMaximumSize() {
+                // ocupa todo el ancho pero no se estira en alto
+                return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+            }
+        };
+        fila.setOpaque(false);
+        fila.add(componente);
+        return fila;
+    }
+
     public JPanel getMainPanel(){
         return mainPanel;
     }
 }
-
