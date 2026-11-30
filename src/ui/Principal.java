@@ -159,13 +159,34 @@ public class Principal {
         phLabel.setText(phNumber + "");
         phLabel.setFont(new Font("Arial", Font.PLAIN, 28));
 
-        if(phNumber >= 7.82 && phNumber <= 7.9) {
+        if(phNumber >= 6.5 && phNumber <= 8.5) {
             phPanel.setBackground(Color.GREEN);
-        } else if ((phNumber >= 7.7 && phNumber < 7.82)||(phNumber > 7.9 && phNumber <= 8)) {
+        } else if ((phNumber >= 6.38 && phNumber < 6.5)||(phNumber > 8.5 && phNumber <= 9)) {
             phPanel.setBackground(Color.YELLOW);
         } else{
             phPanel.setBackground(Color.RED);
         }
+
+        RoundedLabel pHValues = new RoundedLabel();
+        pHValues.setForeground(Color.WHITE);
+        pHValues.setHorizontalAlignment(SwingConstants.CENTER);
+        pHValues.setAlignmentX(Component.CENTER_ALIGNMENT);
+        pHValues.setOpaque(false);
+        pHValues.setBackground(new Color(0, 0, 0, 128));
+        pHValues.setText("""
+                <html>
+                <div style='width:800px'>
+                <b>¿Qué significa esto?</b><br><br>
+                <b><p style="color: green;">Si el cuadro es verde:</p></b>El pH está en el rango ideal para el uso del agua<br><br>
+                <b><p style="color: yellow;">Si el cuadro es amarillo:</p></b>El pH está cerca del rango ideal pero necesita de atención para
+                que el agua sea segura<br><br>
+                <b><p style="color: red;">Si el cuadro es rojo:</p></b>El pH está en un rango peligroso, por lo que se necesita de atención inmediata.
+                Evite usar el agua del río mientras el indicador sea rojo!!
+                </div>
+                </html>
+                """);
+        pHValues.setFont(new Font("Arial", Font.PLAIN, 28));
+
 
         mainPhPanel.add(phPanel);
         mainPhPanel.add(phLabel);
@@ -339,6 +360,8 @@ public class Principal {
         contentPanel.add(centrar(explicationPh));
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(mainPhPanel);
+        contentPanel.add(Box.createVerticalStrut(30));
+        contentPanel.add(pHValues);
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(centrar(introTemp));
         contentPanel.add(Box.createVerticalStrut(30));
