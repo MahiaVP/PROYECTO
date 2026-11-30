@@ -130,19 +130,6 @@ public class Principal {
         RoundedLabel temp = new RoundedLabel();
         RoundedLabel tds = new RoundedLabel();
 
-        Timer timer = new Timer(500, e -> {
-
-            phLabel.setText(String.valueOf(lector.getPh()));
-
-            temp.setText(String.valueOf(
-                    lector.getTemperatura()));
-
-            tds.setText(String.valueOf(
-                    lector.getTds()));
-
-        });
-        timer.start();
-
         //Cuadro PH
         JPanel mainPhPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 100, 100));
         mainPhPanel.setOpaque(false);
@@ -319,6 +306,19 @@ public class Principal {
         } else{
             tdsPanel.setBackground(Color.RED);
         }
+
+        Timer timer = new Timer(500, e -> {
+
+            phLabel.setText(String.valueOf(lector.getPh()));
+
+            temp.setText(String.valueOf(
+                    lector.getTemperatura()));
+
+            tds.setText(String.valueOf(
+                    lector.getTds()));
+
+        });
+        timer.start();
 
         mainTDSPanel.add(tdsPanel);
         mainTDSPanel.add(tds);
