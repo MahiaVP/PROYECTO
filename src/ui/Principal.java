@@ -359,16 +359,46 @@ public class Principal {
                 """);
         tdsValues.setFont(new Font("Arial", Font.PLAIN, 28));
 
+        // Actualiza valores y colores cada 500 ms con lo que llega del Arduino
         Timer timer = new Timer(500, e -> {
+            double ph = lector.getPh();
+            double t  = lector.getTemperatura();
+            double s  = lector.getTds();
 
-            phLabel.setText(String.valueOf(lector.getPh()));
+            phLabel.setText(String.format("%.2f", ph));
+            temp.setText(String.format("%.2f °C", t));
+            tds.setText(String.format("%.0f ppm", s));
 
-            temp.setText(String.valueOf(
-                    lector.getTemperatura()));
+            // pH
+            if (ph >= 6.5 && ph <= 8.5) {
+                phPanel.setBackground(Color.GREEN);
+            } else if ((ph >= 6.38 && ph < 6.5) || (ph > 8.5 && ph <= 9)) {
+                phPanel.setBackground(Color.YELLOW);
+            } else {
+                phPanel.setBackground(Color.RED);
+            }
 
-            tds.setText(String.valueOf(
-                    lector.getTds()));
+            // Temperatura
+            if (t >= 22 && t <= 26) {
+                tempPanel.setBackground(Color.GREEN);
+            } else if (t < 22) {
+                tempPanel.setBackground(Color.BLUE);
+            } else {
+                tempPanel.setBackground(Color.RED);
+            }
 
+            // TDS
+            if (s < 50) {
+                tdsPanel.setBackground(Color.GREEN);
+            } else if (s < 75) {
+                tdsPanel.setBackground(Color.YELLOW);
+            } else {
+                tdsPanel.setBackground(Color.RED);
+            }
+
+            phPanel.repaint();
+            tempPanel.repaint();
+            tdsPanel.repaint();
         });
         timer.start();
 
