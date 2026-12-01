@@ -159,16 +159,18 @@ public class Principal {
         pHValues.setHorizontalAlignment(SwingConstants.CENTER);
         pHValues.setAlignmentX(Component.CENTER_ALIGNMENT);
         pHValues.setOpaque(false);
-        pHValues.setBackground(new Color(0, 0, 0, 128));
+        pHValues.setBackground(new Color(0, 0, 0, 155));
         pHValues.setText("""
                 <html>
                 <div style='width:800px'>
                 <b>¿Qué significa esto?</b><br><br>
-                <b><p style="color: green;">Si el cuadro es verde:</p></b>El pH está en el rango ideal para el uso del agua<br><br>
-                <b><p style="color: yellow;">Si el cuadro es amarillo:</p></b>El pH está cerca del rango ideal pero necesita de atención para
-                que el agua sea segura<br><br>
-                <b><p style="color: red;">Si el cuadro es rojo:</p></b>El pH está en un rango peligroso, por lo que se necesita de atención inmediata.
-                Evite usar el agua del río mientras el indicador sea rojo!!
+                <b><p style="color: green;">Si el cuadro es verde:</p></b>El pH se encuentra dentro
+                del rango ideal (6.5 - 8.5), por lo que el agua es adecuada para su uso.<br><br>
+                <b><p style="color: yellow;">Si el cuadro es amarillo:</p></b>El pH está cerca del 
+                rango ideal, pero requiere seguimiento para garantizar que el agua continúe siendo segura.<br><br>
+                <b><p style="color: red;">Si el cuadro es rojo:</p></b>El pH se encuentra fuera del rango 
+                seguro. Se requiere atención inmediata. Evite utilizar el agua mientras el indicador 
+                permanezca en rojo.<br><br>
                 </div>
                 </html>
                 """);
@@ -242,6 +244,32 @@ public class Principal {
             tempPanel.setBackground(Color.RED);
         }
 
+        RoundedLabel tempValues = new RoundedLabel();
+        tempValues.setForeground(Color.WHITE);
+        tempValues.setHorizontalAlignment(SwingConstants.CENTER);
+        tempValues.setAlignmentX(Component.CENTER_ALIGNMENT);
+        tempValues.setOpaque(false);
+        tempValues.setBackground(new Color(0, 0, 0, 155));
+        tempValues.setText("""
+                <html>
+                <div style='width:800px'>
+                <b>¿Qué significa esto?</b><br><br>
+                <b><p style="color: green;">Si el cuadro es verde:</p></b>
+                La temperatura del agua se encuentra dentro del rango ideal (23 °C - 26 °C),
+                lo que favorece condiciones adecuadas para su calidad y equilibrio.<br><br>
+                <b><p style="color: blue;">Si el cuadro es azul:</p></b>
+                La temperatura del agua se encuentra por debajo del rango ideal.
+                Aunque no representa un riesgo inmediato, se recomienda realizar un seguimiento para
+                identificar posibles cambios en las condiciones del agua.<br><br>
+                <b><p style="color: red;">Si el cuadro es rojo:</p></b>
+                La temperatura del agua se encuentra por encima del rango ideal. Se requiere atención,
+                ya que temperaturas elevadas pueden afectar la calidad del agua y las condiciones del
+                ecosistema.
+                </div>
+                </html>
+                """);
+        tempValues.setFont(new Font("Arial", Font.PLAIN, 28));
+
         mainTempPanel.add(tempPanel);
         mainTempPanel.add(temp);
 
@@ -307,6 +335,30 @@ public class Principal {
             tdsPanel.setBackground(Color.RED);
         }
 
+        RoundedLabel tdsValues = new RoundedLabel();
+        tdsValues.setForeground(Color.WHITE);
+        tdsValues.setHorizontalAlignment(SwingConstants.CENTER);
+        tdsValues.setAlignmentX(Component.CENTER_ALIGNMENT);
+        tdsValues.setOpaque(false);
+        tdsValues.setBackground(new Color(0, 0, 0, 155));
+        tdsValues.setText("""
+                <html>
+                <div style='width:800px'>
+                <b>¿Qué significa esto?</b><br><br>
+                <b><p style="color: green;">Si el cuadro es verde:</p></b>
+                La concentración de sólidos disueltos totales (TDS) es inferior a 50,
+                lo que indica una buena calidad del agua.<br><br>
+                <b><p style="color: yellow;">Si el cuadro es amarillo:</p></b>
+                La concentración de TDS se encuentra cerca del límite recomendado. Se recomienda
+                realizar un seguimiento periódico de la calidad del agua.<br><br>
+                <b><p style="color: red;">Si el cuadro es rojo:</p></b>
+                La concentración de TDS supera el nivel recomendado. Se requiere atención inmediata,
+                ya que la calidad del agua puede verse afectada.
+                </div>
+                </html>
+                """);
+        tdsValues.setFont(new Font("Arial", Font.PLAIN, 28));
+
         Timer timer = new Timer(500, e -> {
 
             phLabel.setText(String.valueOf(lector.getPh()));
@@ -361,7 +413,7 @@ public class Principal {
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(mainPhPanel);
         contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(pHValues);
+        contentPanel.add(centrar(pHValues));
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(centrar(introTemp));
         contentPanel.add(Box.createVerticalStrut(30));
@@ -369,11 +421,15 @@ public class Principal {
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(mainTempPanel);
         contentPanel.add(Box.createVerticalStrut(30));
+        contentPanel.add(centrar(tempValues));
+        contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(centrar(introTDS));
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(centrar(explicationTDS));
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(mainTDSPanel);
+        contentPanel.add(Box.createVerticalStrut(30));
+        contentPanel.add(centrar(tdsValues));
         contentPanel.add(Box.createVerticalStrut(30));
         contentPanel.add(centrar(project));
         contentPanel.add(Box.createVerticalStrut(50));
