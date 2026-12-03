@@ -15,7 +15,7 @@ public class ArduinoReader {
 
     public void iniciarLectura() {
         Thread hilo = new Thread(() -> {
-            SerialPort puerto = SerialPort.getCommPort("COM6");
+            SerialPort puerto = SerialPort.getCommPort("COM3");
             puerto.setBaudRate(9600);
             // Clave: bloquear hasta que haya al menos 1 byte
             puerto.setComPortTimeouts(SerialPort.TIMEOUT_READ_SEMI_BLOCKING, 0, 0);

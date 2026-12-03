@@ -12,9 +12,15 @@ public class Principal {
     private JPanel mainPanel;
     private JLabel title;
     private RoundedLabel intro;
+    private boolean alertaPhMostrada = false;
+    private boolean alertaTempMostrada = false;
+    private boolean alertaTdsMostrada = false;
 
 
     public Principal() {
+        title = new JLabel();
+        intro = new RoundedLabel();
+
         //Fondo e imágenes
         mainPanel = new Background.imgMainPanel("/images/river.jpg");
         mainPanel.setLayout(new BorderLayout());
@@ -362,8 +368,11 @@ public class Principal {
         // Actualiza valores y colores cada 500 ms con lo que llega del Arduino
         Timer timer = new Timer(500, e -> {
             double ph = lector.getPh();
-            double t  = lector.getTemperatura();
-            double s  = lector.getTds();
+            double t = lector.getTemperatura();
+            double s = lector.getTds();
+
+            // Si todo vale 0, aún no han llegado datos del Arduino: no alertar
+            boolean hayDatos = !(ph == 0 && t == 0 && s == 0);
 
             phLabel.setText(String.format("%.2f", ph));
             temp.setText(String.format("%.2f °C", t));
@@ -372,28 +381,76 @@ public class Principal {
             // pH
             if (ph >= 6.5 && ph <= 8.5) {
                 phPanel.setBackground(Color.GREEN);
+                alertaPhMostrada = false;
             } else if ((ph >= 6.38 && ph < 6.5) || (ph > 8.5 && ph <= 9)) {
                 phPanel.setBackground(Color.YELLOW);
+                alertaPhMostrada = false;
             } else {
                 phPanel.setBackground(Color.RED);
+                if (hayDatos && !alertaPhMostrada) {
+                    alertaPhMostrada = true;
+                    if (ph > 9) {
+                        mostrarAlerta("Alerta: pH muy alto",
+                                "<b>El pH es demasiado alto (" + String.format("%.2f", ph) + ").</b><br><br>"
+                                        + "<b>Posibles causas:</b> proliferación de algas, vertidos alcalinos "
+                                        + "o descargas industriales.<br><br>"
+                                        + "<b>Qué hacer:</b> evitar usar el agua, revisar posibles vertimientos "
+                                        + "aguas arriba, tomar una muestra para análisis de laboratorio y "
+                                        + "avisar a la autoridad ambiental.");
+                    } else {
+                        mostrarAlerta("Alerta: pH muy bajo",
+                                "<b>El pH es demasiado bajo (" + String.format("%.2f", ph) + ").</b><br><br>"
+                                        + "<b>Posibles causas:</b> descargas ácidas, drenajes de minería o "
+                                        + "materia orgánica en descomposición.<br><br>"
+                                        + "<b>Qué hacer:</b> evitar usar el agua, identificar y detener la "
+                                        + "fuente del vertido, tomar una muestra para análisis y avisar a la "
+                                        + "autoridad ambiental.");
+                    }
+                }
             }
 
             // Temperatura
             if (t >= 22 && t <= 26) {
                 tempPanel.setBackground(Color.GREEN);
+                alertaTempMostrada = false;
             } else if (t < 22) {
                 tempPanel.setBackground(Color.BLUE);
+                alertaTempMostrada = false;
             } else {
                 tempPanel.setBackground(Color.RED);
+                if (hayDatos && !alertaTempMostrada) {
+                    alertaTempMostrada = true;
+                    mostrarAlerta("Alerta: temperatura alta",
+                            "<b>La temperatura del agua es demasiado alta ("
+                                    + String.format("%.2f", t) + " °C).</b><br><br>"
+                                    + "<b>Posibles causas:</b> poca sombra en las orillas, caudal bajo o "
+                                    + "vertidos de agua caliente.<br><br>"
+                                    + "<b>Qué puede pasar:</b> baja el oxígeno disuelto y se afectan los "
+                                    + "peces y las plantas.<br><br>"
+                                    + "<b>Qué hacer:</b> revisar si hay vertimientos cercanos y seguir "
+                                    + "monitoreando el río.");
+                }
             }
 
             // TDS
             if (s < 50) {
                 tdsPanel.setBackground(Color.GREEN);
+                alertaTdsMostrada = false;
             } else if (s < 75) {
                 tdsPanel.setBackground(Color.YELLOW);
+                alertaTdsMostrada = false;
             } else {
                 tdsPanel.setBackground(Color.RED);
+                if (hayDatos && !alertaTdsMostrada) {
+                    alertaTdsMostrada = true;
+                    mostrarAlerta("Alerta: sólidos disueltos altos",
+                            "<b>Los sólidos disueltos son demasiado altos ("
+                                    + String.format("%.0f", s) + " ppm).</b><br><br>"
+                                    + "<b>Posibles causas:</b> aguas residuales, escorrentía agrícola o "
+                                    + "vertidos industriales.<br><br>"
+                                    + "<b>Qué hacer:</b> identificar y detener la fuente de contaminación, "
+                                    + "evitar usar el agua y avisar a la autoridad ambiental.");
+                }
             }
 
             phPanel.repaint();
@@ -401,6 +458,7 @@ public class Principal {
             tdsPanel.repaint();
         });
         timer.start();
+    
 
         mainTDSPanel.add(tdsPanel);
         mainTDSPanel.add(tds);
@@ -480,7 +538,7 @@ public class Principal {
 
     }
 
-    /** Envuelve un componente en una fila transparente que lo deja centrado horizontalmente. */
+/** Envuelve un componente en una fila transparente que lo deja centrado horizontalmente. */
     private JPanel centrar(JComponent componente) {
         JPanel fila = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0)) {
             @Override
@@ -492,6 +550,18 @@ public class Principal {
         fila.setOpaque(false);
         fila.add(componente);
         return fila;
+    }
+
+    /** Muestra una ventana de alerta sin congelar la actualización de los cuadros. */
+    private void mostrarAlerta(String titulo, String mensaje) {
+        SwingUtilities.invokeLater(() ->
+            JOptionPane.showMessageDialog(
+                mainPanel,
+                "<html><div style='width:420px'>" + mensaje + "</div></html>",
+                titulo,
+                JOptionPane.WARNING_MESSAGE
+            )
+        );
     }
 
     public JPanel getMainPanel(){
