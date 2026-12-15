@@ -55,6 +55,7 @@ public class Principal {
             </div>
             </html>
             """);
+        intro.setFont(new Font("Arial", Font.PLAIN, 28));
 
         prototipoImg.setPreferredSize(new Dimension(439, 365));
 
@@ -458,7 +459,7 @@ public class Principal {
             tdsPanel.repaint();
         });
         timer.start();
-    
+
 
         mainTDSPanel.add(tdsPanel);
         mainTDSPanel.add(tds);
@@ -538,7 +539,7 @@ public class Principal {
 
     }
 
-/** Envuelve un componente en una fila transparente que lo deja centrado horizontalmente. */
+    /** Envuelve un componente en una fila transparente que lo deja centrado horizontalmente. */
     private JPanel centrar(JComponent componente) {
         JPanel fila = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0)) {
             @Override
@@ -555,12 +556,12 @@ public class Principal {
     /** Muestra una ventana de alerta sin congelar la actualización de los cuadros. */
     private void mostrarAlerta(String titulo, String mensaje) {
         SwingUtilities.invokeLater(() ->
-            JOptionPane.showMessageDialog(
-                mainPanel,
-                "<html><div style='width:420px'>" + mensaje + "</div></html>",
-                titulo,
-                JOptionPane.WARNING_MESSAGE
-            )
+                JOptionPane.showMessageDialog(
+                        mainPanel,
+                        "<html><div style='width:420px'>" + mensaje + "</div></html>",
+                        titulo,
+                        JOptionPane.WARNING_MESSAGE
+                )
         );
     }
 
